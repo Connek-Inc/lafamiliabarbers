@@ -1,4 +1,3 @@
-import owner from '../../assets/photos/owner.webp';
 import { Fragment, type CSSProperties } from 'react';
 
 // Párrafo de la portada del export (con "La Familia" en lugar de "Punta Cana Barbier"). Las
@@ -19,16 +18,8 @@ const VALUES = [
 export function Manifesto() {
   return (
     <section className="manifesto" id="manifeste" aria-labelledby="manifesto-title">
+      {/* Sin foto del dueño (retirada el 2026-12-13): solo el texto, a una columna. */}
       <div className="wrap manifesto-grid">
-        {/* El dueño del salon, a la vista desde la primera sección. */}
-        <figure className="manifesto-media" data-reveal="wipe">
-          <div className="manifesto-photo">
-            <img src={owner} alt="Le fondateur de La Familia taillant la barbe d’un client au salon" width="808" height="540" loading="lazy" decoding="async" />
-            <span className="manifesto-badge">Le fondateur</span>
-          </div>
-          <figcaption><span>La Familia</span> · Fondé en 2020 · Montréal</figcaption>
-        </figure>
-
         <div className="manifesto-copy">
           <p className="kicker" data-reveal="">Le salon</p>
           <p className="manifesto-text" data-parallax="" style={{ '--wn': WORDS.length } as CSSProperties}>
