@@ -10,6 +10,7 @@ import { Hero } from './components/Hero/Hero';
 import { Location } from './components/Location/Location';
 import { Manifesto } from './components/Manifesto/Manifesto';
 import { Marquee } from './components/Marquee/Marquee';
+import { Products } from './components/Products/Products';
 import { Services } from './components/Services/Services';
 import { Team } from './components/Team/Team';
 import { useBooking } from './hooks/useBooking';
@@ -67,6 +68,7 @@ export function App() {
         <BookBand onBook={book} />
         <Team onBook={() => book()} />
         <Gallery />
+        <Products />
         <Location onBook={() => book()} />
         <Faq />
         <FinalCta onBook={() => book()} />

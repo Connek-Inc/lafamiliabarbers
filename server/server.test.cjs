@@ -186,3 +186,21 @@ test("el equipo sale de Connek", async () => {
   assert.deepEqual(await r.json(), { data: [{ id: 94, name: "Taylor", image: null }] });
   assert.deepEqual(llamadas[0].query, { service_id: "391" });
 });
+
+test("los productos salen de Connek con lo justo para la web", async () => {
+  respuestas["GET /v1/products"] = [200, { data: [
+    { id: 7, name: " Pommade ", price_cents: 2450, description: "Tenue forte", image_url: "https://img.test/p.webp", in_stock: false, cost_cents: 900 },
+    { id: 8, name: "Huile", price_cents: null, image_url: "javascript:alert(1)", in_stock: true },
+  ] }];
+  const r = await realFetch(`${base}/api/connek/products`);
+  assert.deepEqual(await r.json(), { data: [
+    { id: 7, name: "Pommade", price: 24.5, description: "Tenue forte", image: "https://img.test/p.webp", inStock: false },
+    { id: 8, name: "Huile", price: null, description: null, image: null, inStock: true },
+  ] });
+  assert.equal(llamadas[0].firmada, true);
+});
+
+test("si Connek no da los productos, la web lo sabe", async () => {
+  respuestas["GET /v1/products"] = [500, {}];
+  assert.equal((await realFetch(`${base}/api/connek/products`)).status, 502);
+});

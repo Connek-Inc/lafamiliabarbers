@@ -15,10 +15,15 @@ const VALUES = [
   { name: 'Produits premium', text: 'Des soins et produits capillaires haut de gamme, sélectionnés avec soin.' },
 ];
 
+// Foto REAL del local. Basta con dejar `salon-800.webp` y `salon-1600.webp` en assets/photos: sin
+// ellas no hay foto (las de interior y sillón que ya hay son de ambiente, no de este salón).
+const SALON = import.meta.glob<string>('../../assets/photos/salon-*.webp', { eager: true, query: '?url', import: 'default' });
+const salonLg = SALON['../../assets/photos/salon-1600.webp'];
+const salonSm = SALON['../../assets/photos/salon-800.webp'] ?? salonLg;
+
 export function Manifesto() {
   return (
     <section className="manifesto" id="manifeste" aria-labelledby="manifesto-title">
-      {/* Sin foto del dueño (retirada el 2026-12-13): solo el texto, a una columna. */}
       <div className="wrap manifesto-grid">
         <div className="manifesto-copy">
           <p className="kicker" data-reveal="">Le salon</p>
@@ -35,6 +40,19 @@ export function Manifesto() {
               ))}
             </span>
           </p>
+
+          {salonLg && (
+            <figure className="manifesto-media" data-reveal="wipe">
+              <img
+                src={salonLg}
+                srcSet={`${salonSm} 800w, ${salonLg} 1600w`}
+                sizes="(max-width: 1488px) 92vw, 1360px"
+                alt="L’intérieur du salon La Familia, boulevard Saint-Laurent à Montréal"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          )}
 
           <h2 className="title manifesto-title" id="manifesto-title" data-reveal="">
             Le détail fait <em>la différence.</em>

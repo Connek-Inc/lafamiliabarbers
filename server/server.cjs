@@ -5,6 +5,7 @@
 // La web nunca ve el secreto: pide aquí y este servicio firma (HMAC) contra
 // `api.dev.connek.ca/v1/*` (microservicio `connek-api-client-public-key`).
 //
+//   GET  /api/connek/products      lo que el salón vende y muestra en la web (GET /v1/products)
 //   GET  /api/connek/team          el equipo que recibe reservas (GET /v1/staff)
 //   GET  /api/connek/availability  las horas libres de un día (GET /v1/availability)
 //   POST /api/connek/booking       ficha + reserva con barbero (POST /v1/clients + /v1/bookings)
@@ -239,6 +240,24 @@ async function liveServices() {
     .map(publicService);
 }
 
+// Productos: Connek ya manda solo los activos marcados para la web, sin coste ni existencias.
+function liveProducts() {
+  return cached("products", LIVE_TTL, async () => {
+    const r = await connek("GET", "/v1/products", { query: { limit: 200 } });
+    if (!r.ok) throw new Error(`products ${r.status}`);
+    return ((r.json && r.json.data) || [])
+      .filter((p) => p && String(p.name || "").trim())
+      .map((p) => ({
+        id: Number(p.id),
+        name: String(p.name).trim(),
+        price: p.price_cents != null ? Math.round(Number(p.price_cents)) / 100 : null,
+        description: p.description ? String(p.description).trim() : null,
+        image: /^https:\/\//.test(p.image_url || "") ? p.image_url : null,
+        inStock: p.in_stock !== false,
+      }));
+  });
+}
+
 async function serviceMinutes(serviceId) {
   try {
     const servicios = await rawServices();
@@ -372,6 +391,15 @@ const handlers = {
       send(res, 200, { data: await liveServices() });
     } catch {
       send(res, 502, { error: "services_unavailable" });
+    }
+  },
+
+  async products(_query, res) {
+    if (!configured()) return send(res, 503, { error: "not_configured" });
+    try {
+      send(res, 200, { data: await liveProducts() });
+    } catch {
+      send(res, 502, { error: "products_unavailable" });
     }
   },
 
@@ -523,6 +551,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   const route = `${req.method} ${url.pathname}`;
   if (route === "GET /api/connek/services") return handlers.services(url.searchParams, res);
+  if (route === "GET /api/connek/products") return handlers.products(url.searchParams, res);
   if (route === "GET /api/connek/team") return handlers.team(url.searchParams, res);
   if (route === "GET /api/connek/availability") return handlers.availability(url.searchParams, res);
   if (route === "POST /api/connek/booking") return handlers.booking(req, res);

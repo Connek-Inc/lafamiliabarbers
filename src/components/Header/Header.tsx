@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import logo from '../../assets/logo-la-familia.png';
+import { useProducts } from '../../content/liveProducts';
 import { address, hours } from '../../content/site';
 
 const NAV = [
@@ -69,6 +70,11 @@ export function Header({ onBook }: { onBook: () => void }) {
   }, [open]);
 
   const go = () => setOpen(false);
+  // «Produits» solo cuando la sección existe.
+  const hasProducts = useProducts().length > 0;
+  const nav = hasProducts
+    ? NAV.flatMap((n) => (n.href === '#galerie' ? [n, { href: '#produits', label: 'Produits' }] : [n]))
+    : NAV;
 
   return (
     <header className={`topbar${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}${hidden && !open ? ' is-hidden' : ''}`}>
@@ -106,7 +112,7 @@ export function Header({ onBook }: { onBook: () => void }) {
       <div ref={panelRef} id="menu-panel" className="menu-panel theme-dark" aria-hidden={!open}>
         <nav aria-label="Navigation principale">
           <ol className="menu-list">
-            {NAV.map((item, i) => (
+            {nav.map((item, i) => (
               <li key={item.href} style={{ '--i': i } as CSSProperties}>
                 <a href={item.href} onClick={go} tabIndex={open ? 0 : -1}>
                   <span className="menu-num">{String(i + 1).padStart(2, '0')}</span>

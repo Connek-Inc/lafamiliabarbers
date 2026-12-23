@@ -1,6 +1,6 @@
 .manifesto { padding: var(--section-y) 0; background: var(--ink); }
 
-/* Una sola columna (ya no hay foto al lado): el párrafo grande se limita a un ancho legible. */
+/* Una sola columna: el párrafo grande se limita a un ancho legible. */
 .manifesto-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 .manifesto-copy { display: flex; flex-direction: column; gap: clamp(22px, 3vw, 32px); padding-top: 8px; }
@@ -16,6 +16,10 @@
   letter-spacing: 0.005em;
   text-wrap: pretty;
 }
+
+/* La foto del local, a todo el ancho entre el párrafo y los valores. */
+.manifesto-media { margin: clamp(16px, 3vw, 40px) 0 0; }
+.manifesto-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 
 .manifesto-text .is-em { color: var(--red-light); }
 
