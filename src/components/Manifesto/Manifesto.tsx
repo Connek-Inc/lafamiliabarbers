@@ -1,3 +1,4 @@
+import salon from '../../assets/photos/salon-736.webp';
 import { Fragment, type CSSProperties } from 'react';
 
 // Párrafo de la portada del export (con "La Familia" en lugar de "Punta Cana Barbier"). Las
@@ -15,16 +16,22 @@ const VALUES = [
   { name: 'Produits premium', text: 'Des soins et produits capillaires haut de gamme, sélectionnés avec soin.' },
 ];
 
-// Foto REAL del local. Basta con dejar `salon-800.webp` y `salon-1600.webp` en assets/photos: sin
-// ellas no hay foto (las de interior y sillón que ya hay son de ambiente, no de este salón).
-const SALON = import.meta.glob<string>('../../assets/photos/salon-*.webp', { eager: true, query: '?url', import: 'default' });
-const salonLg = SALON['../../assets/photos/salon-1600.webp'];
-const salonSm = SALON['../../assets/photos/salon-800.webp'] ?? salonLg;
-
 export function Manifesto() {
   return (
     <section className="manifesto" id="manifeste" aria-labelledby="manifesto-title">
       <div className="wrap manifesto-grid">
+        {/* El local de verdad (foto publicada por el salón en su ficha de Google). */}
+        <figure className="manifesto-media" data-reveal="wipe">
+          <img
+            src={salon}
+            alt="L’intérieur du salon La Familia : fauteuils, miroirs et néons hexagonaux"
+            width="736"
+            height="920"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+
         <div className="manifesto-copy">
           <p className="kicker" data-reveal="">Le salon</p>
           <p className="manifesto-text" data-parallax="" style={{ '--wn': WORDS.length } as CSSProperties}>
@@ -40,19 +47,6 @@ export function Manifesto() {
               ))}
             </span>
           </p>
-
-          {salonLg && (
-            <figure className="manifesto-media" data-reveal="wipe">
-              <img
-                src={salonLg}
-                srcSet={`${salonSm} 800w, ${salonLg} 1600w`}
-                sizes="(max-width: 1488px) 92vw, 1360px"
-                alt="L’intérieur du salon La Familia, boulevard Saint-Laurent à Montréal"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-          )}
 
           <h2 className="title manifesto-title" id="manifesto-title" data-reveal="">
             Le détail fait <em>la différence.</em>
