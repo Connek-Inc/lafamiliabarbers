@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import heroLg from '../../assets/photos/hero-1600.webp';
 import heroSm from '../../assets/photos/hero-800.webp';
 import logo from '../../assets/logo-la-familia.png';
-import { openStatus } from '../../content/site';
+import { useHours, useMontrealNow } from '../../content/liveHours';
+import { openStatus } from '../../lib/hours';
 
 // Titular en palabras; `em` = palabra en rojo. Cada letra sube desde la máscara de su palabra.
 const LINES: ReadonlyArray<ReadonlyArray<{ w: string; em?: boolean }>> = [
@@ -43,16 +44,6 @@ function Title() {
   );
 }
 
-/** Estado del salón en vivo (hora de Montreal), refrescado cada minuto. */
-function useOpenStatus() {
-  const [s, setS] = useState(openStatus);
-  useEffect(() => {
-    const t = window.setInterval(() => setS(openStatus()), 60_000);
-    return () => window.clearInterval(t);
-  }, []);
-  return s;
-}
-
 /**
  * Portada inspirada en la referencia "Franklin": foto oscura a sangre, marca espaciada, titular
  * centrado con una palabra en rojo, "FAMILIA" gigante en contorno y barra inferior de tres
@@ -61,7 +52,7 @@ function useOpenStatus() {
  */
 export function Hero({ onBook }: { onBook: () => void }) {
   const ref = useRef<HTMLElement>(null);
-  const status = useOpenStatus();
+  const status = openStatus(useHours(), useMontrealNow());
 
   // Puntero → --mx/--my (-1…1, suavizado) y --sx/--sy (px) para la luz. Solo con ratón.
   useEffect(() => {

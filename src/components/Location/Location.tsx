@@ -1,13 +1,10 @@
-import { address, hours, links, mapsEmbed, mapsLink, whatsappHref } from '../../content/site';
-
-/** Índice de `hours` que corresponde a hoy en Montreal (lun–vie, sáb, dom). */
-function todayIndex(): number {
-  const dow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' })).getDay();
-  return dow === 0 ? 2 : dow === 6 ? 1 : 0;
-}
+import { address, links, mapsEmbed, mapsLink, whatsappHref } from '../../content/site';
+import { useHours, useMontrealNow } from '../../content/liveHours';
+import { specialRows, weekRows } from '../../lib/hours';
 
 export function Location({ onBook }: { onBook: () => void }) {
-  const today = todayIndex();
+  const live = useHours();
+  const now = useMontrealNow();
   const wa = whatsappHref('Bonjour La Familia, j’aimerais prendre rendez-vous.');
 
   return (
@@ -28,11 +25,11 @@ export function Location({ onBook }: { onBook: () => void }) {
           <div className="location-hours" data-reveal="">
             <p className="location-label">Heures d’ouverture</p>
             <dl>
-              {hours.map((h, i) => (
-                <div key={h.days} className={`${i === today ? 'is-today' : ''}${h.closed ? ' is-closed' : ''}`.trim() || undefined}>
+              {[...weekRows(live, now), ...specialRows(live, now)].map((h) => (
+                <div key={h.days} className={`${h.today ? 'is-today' : ''}${h.closed ? ' is-closed' : ''}`.trim() || undefined}>
                   <dt>
                     {h.days}
-                    {i === today && <span className="location-today">Aujourd’hui</span>}
+                    {h.today && <span className="location-today">Aujourd’hui</span>}
                   </dt>
                   <dd>{h.time}</dd>
                 </div>

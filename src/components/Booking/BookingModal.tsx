@@ -148,7 +148,7 @@ export function BookingModal({ b }: { b: BookingState }) {
                         <button type="button" className="bk-day" aria-pressed={b.dateIdx === d.i} disabled={full} onClick={() => b.setDateIdx(d.i)}>
                           <span className="bk-day-dow">{d.dow}</span>
                           <span className="bk-day-num">{d.day}</span>
-                          <span className="bk-day-mon">{full ? (d.sunday ? 'Fermé' : 'Complet') : d.mon}</span>
+                          <span className="bk-day-mon">{full ? (b.dayClosed(d) ? 'Fermé' : 'Complet') : d.mon}</span>
                         </button>
                       </li>
                     );

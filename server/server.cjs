@@ -5,6 +5,7 @@
 // La web nunca ve el secreto: pide aquí y este servicio firma (HMAC) contra
 // `api.dev.connek.ca/v1/*` (microservicio `connek-api-client-public-key`).
 //
+//   GET  /api/connek/hours         el horario del salón, feriados incluidos (GET /v1/business)
 //   GET  /api/connek/products      lo que el salón vende y muestra en la web (GET /v1/products)
 //   GET  /api/connek/team          el equipo que recibe reservas (GET /v1/staff)
 //   GET  /api/connek/availability  las horas libres de un día (GET /v1/availability)
@@ -233,6 +234,17 @@ function publicService(s) {
   };
 }
 
+// Horario del salón: la semana y las fechas especiales, en tramos [abre, cierra].
+function liveHours() {
+  return cached("hours", LIVE_TTL, async () => {
+    const r = await connek("GET", "/v1/business");
+    const b = r.ok && r.json && r.json.data;
+    // Sin horario (Connek viejo o sin cargar) es un fallo, nunca «cerrado».
+    if (!b || !b.opening_hours) throw new Error(`hours ${r.status}`);
+    return { week: b.opening_hours, special: b.special_hours || {} };
+  });
+}
+
 async function liveServices() {
   const all = await rawServices();
   return all
@@ -394,6 +406,15 @@ const handlers = {
     }
   },
 
+  async hours(_query, res) {
+    if (!configured()) return send(res, 503, { error: "not_configured" });
+    try {
+      send(res, 200, { data: await liveHours() });
+    } catch {
+      send(res, 502, { error: "hours_unavailable" });
+    }
+  },
+
   async products(_query, res) {
     if (!configured()) return send(res, 503, { error: "not_configured" });
     try {
@@ -551,6 +572,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   const route = `${req.method} ${url.pathname}`;
   if (route === "GET /api/connek/services") return handlers.services(url.searchParams, res);
+  if (route === "GET /api/connek/hours") return handlers.hours(url.searchParams, res);
   if (route === "GET /api/connek/products") return handlers.products(url.searchParams, res);
   if (route === "GET /api/connek/team") return handlers.team(url.searchParams, res);
   if (route === "GET /api/connek/availability") return handlers.availability(url.searchParams, res);

@@ -36,6 +36,12 @@ node --test server/server.test.cjs
   fotos `data-reveal="wipe"`) en `App.tsx`, cintas `Marquee`, contadores `CountUp`, telón de
   entrada una vez por sesión. Todo se desactiva con `prefers-reduced-motion`.
 
+## Horario
+
+- `GET /api/connek/hours` → semana y fechas especiales de Connek (`/v1/business`), ~1 min de caché.
+  Lo usan la ubicación, el menú, el pie, «Ouvert / Fermé» y las horas de referencia de la reserva
+  (`src/content/liveHours.ts`, `src/lib/hours.ts`). `FALLBACK_HOURS` solo se ve si Connek no responde.
+
 ## Reservas (Connek)
 
 - `GET /api/connek/team?service=` → equipo que recibe reservas (`/v1/staff`). Sin equipo, el paso
@@ -54,7 +60,6 @@ Variables (Vercel → Settings → Environment Variables, o `server/.env`; ver `
 
 ## Pendiente del cliente
 
-- Confirmar horario (el export lo marcaba "à confirmer").
 - Enlaces de Instagram, WhatsApp y reseña de Google (`src/content/site.ts`; vacíos = ocultos).
 - Equipo y servicios dados de alta en Connek (IDs para `CONNEK_SERVICES`).
 - Fotos reales del salón: solo el dégradé (`client-fade`) es del salón; el resto es de stock.

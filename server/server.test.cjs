@@ -204,3 +204,18 @@ test("si Connek no da los productos, la web lo sabe", async () => {
   respuestas["GET /v1/products"] = [500, {}];
   assert.equal((await realFetch(`${base}/api/connek/products`)).status, 502);
 });
+
+test("el horario sale de Connek, feriados incluidos", async () => {
+  const week = { monday: [["11:00", "19:00"]], sunday: [] };
+  respuestas["GET /v1/business"] = [200, { data: { name: "La Familia", opening_hours: week, special_hours: { "2027-01-01": [] } } }];
+  const r = await realFetch(`${base}/api/connek/hours`);
+  assert.deepEqual(await r.json(), { data: { week, special: { "2027-01-01": [] } } });
+  assert.equal(llamadas[0].firmada, true);
+});
+
+test("sin horario en Connek la web usa el de respaldo: nunca «cerrado»", async () => {
+  for (const respuesta of [[404, {}], [200, { data: { name: "La Familia", email: null } }], [200, { data: { opening_hours: null } }]]) {
+    respuestas["GET /v1/business"] = respuesta;
+    assert.equal((await realFetch(`${base}/api/connek/hours`)).status, 502);
+  }
+});

@@ -1,8 +1,13 @@
 import type { CSSProperties } from 'react';
 import logo from '../../assets/logo-la-familia.png';
-import { address, hours, links, mapsLink, whatsappHref } from '../../content/site';
+import { address, links, mapsLink, whatsappHref } from '../../content/site';
+import { useHours, useMontrealNow } from '../../content/liveHours';
+import { specialRows, weekRows } from '../../lib/hours';
 
 export function Footer() {
+  const live = useHours();
+  const now = useMontrealNow();
+  const hours = [...weekRows(live, now), ...specialRows(live, now)];
   const social = [
     { label: 'Instagram', href: links.instagram },
     { label: 'WhatsApp', href: whatsappHref('Bonjour La Familia\u202f!') },

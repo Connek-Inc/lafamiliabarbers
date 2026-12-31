@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import logo from '../../assets/logo-la-familia.png';
 import { useProducts } from '../../content/liveProducts';
-import { address, hours } from '../../content/site';
+import { address } from '../../content/site';
+import { useHours, useMontrealNow } from '../../content/liveHours';
+import { specialRows, weekRows } from '../../lib/hours';
 
 const NAV = [
   { href: '#manifeste', label: 'Le salon' },
@@ -18,6 +20,9 @@ const NAV = [
  * en rojo oscuro, con foco atrapado, Escape y el resto de la página inerte.
  */
 export function Header({ onBook }: { onBook: () => void }) {
+  const live = useHours();
+  const now = useMontrealNow();
+  const hours = [...weekRows(live, now), ...specialRows(live, now)];
   const [scrolled, setScrolled] = useState(false);
   // Al bajar la barra se esconde; al subir vuelve (solo pasada la portada).
   const [hidden, setHidden] = useState(false);

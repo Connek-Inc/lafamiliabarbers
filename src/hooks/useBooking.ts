@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useHours } from '../content/liveHours';
 import { useServices } from '../content/liveServices';
+import { montrealNow } from '../content/site';
+import { hourlyTimes, spansOn, type Hours } from '../lib/hours';
 
 /*
   Reserva con Connek — mismo flujo que Punta Cana Barbers (Jorge/puntacanabarbers):
@@ -13,27 +16,22 @@ import { useServices } from '../content/liveServices';
 
 export interface Barber { id: number | null; name: string; image: string | null }
 export interface Slot { time: string; start_utc: string | null; staff_ids?: number[] }
-export interface DayOption { i: number; iso: string; dow: string; day: string; mon: string; sunday: boolean }
+export interface DayOption { i: number; iso: string; dow: string; day: string; mon: string }
 type AvailStatus = 'idle' | 'loading' | 'ok' | 'error';
 export type Notice = 'slotTaken' | 'invalidPhone' | null;
 export type Sent = 'booking' | 'request' | null;
 
 export const STEP_COUNT = 6;
 const NO_PREFERENCE: Barber = { id: null, name: 'Sans préférence', image: null };
-// Horas de referencia (sin Connek), dentro del horario del salón: lun–vie 10–19 h, sáb 9–17 h.
-const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => `${String(from + k).padStart(2, '0')}:00`);
-const WEEKDAY_TIMES = range(10, 18);
-const SATURDAY_TIMES = range(9, 16);
-
-/** Horas de referencia de un día; las de hoy, solo a partir de dentro de 30 min (hora de Montreal). */
-function referenceTimes(d: DayOption): string[] {
-  const wd = new Date(`${d.iso}T12:00:00`).getDay();
-  const list = wd === 0 ? [] : wd === 6 ? SATURDAY_TIMES : WEEKDAY_TIMES;
+/** Horas de referencia de un día (sin Connek), dentro del horario; las de hoy, solo a partir de dentro de 30 min (hora de Montreal). */
+function referenceTimes(hours: Hours, d: DayOption): string[] {
+  const list = hourlyTimes(hours, dateOf(d));
   if (d.i !== 0) return list;
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
+  const now = montrealNow();
   const min = now.getHours() * 60 + now.getMinutes() + 30;
   return list.filter((t) => Number(t.slice(0, 2)) * 60 >= min);
 }
+const dateOf = (d: DayOption) => new Date(`${d.iso}T12:00:00`);
 const DOWS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
 const MONS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
@@ -42,12 +40,13 @@ function buildDates(): DayOption[] {
     const d = new Date();
     d.setDate(d.getDate() + i);
     const iso = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-    return { i, iso, dow: i === 0 ? 'Auj.' : DOWS[d.getDay()], day: String(d.getDate()), mon: MONS[d.getMonth()], sunday: d.getDay() === 0 };
+    return { i, iso, dow: i === 0 ? 'Auj.' : DOWS[d.getDay()], day: String(d.getDate()), mon: MONS[d.getMonth()] };
   });
 }
 
 export function useBooking() {
   const { services } = useServices();
+  const hours = useHours();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [service, setService] = useState<number | null>(null);
@@ -113,9 +112,10 @@ export function useBooking() {
   useEffect(() => { setSlot(null); }, [svcKey, staffId, dateIdx]);
 
   const dayHasSlots = useCallback(
-    (d: DayOption) => (avail.status === 'ok' ? (avail.days[d.iso] || []).length > 0 : referenceTimes(d).length > 0),
-    [avail],
+    (d: DayOption) => (avail.status === 'ok' ? (avail.days[d.iso] || []).length > 0 : referenceTimes(hours, d).length > 0),
+    [avail, hours],
   );
+  const dayClosed = (d: DayOption) => spansOn(hours, dateOf(d)).length === 0;
   // Si el día marcado no tiene horas, se salta al primero que sí tenga.
   useEffect(() => {
     if ((avail.status !== 'ok' && avail.status !== 'error') || dayHasSlots(dates[dateIdx])) return;
@@ -127,7 +127,7 @@ export function useBooking() {
     avail.status === 'ok'
       ? avail.days[day.iso] || []
       : avail.status === 'error'
-        ? referenceTimes(day).map((time) => ({ time, start_utc: null }))
+        ? referenceTimes(hours, day).map((time) => ({ time, start_utc: null }))
         : [];
 
   const goNext = () => setStep((s) => { const n = Math.min(STEP_COUNT - 1, s + 1); return n === 1 && teamReady && !hasTeam ? 2 : n; });
@@ -187,7 +187,7 @@ export function useBooking() {
   return {
     open, setOpen, openBooking, step, setStep, goNext, goBack, canAdvance,
     service, setService, barbers, hasTeam, teamReady, barber, setBarber, chosen,
-    dates, dateIdx, setDateIdx, day, dayHasSlots, daySlots, slot, setSlot, availStatus: avail.status,
+    dates, dateIdx, setDateIdx, day, dayHasSlots, dayClosed, daySlots, slot, setSlot, availStatus: avail.status,
     name, setName, phone, setPhone, email, setEmail,
     sending, sent, sendError, notice, submit,
   };
