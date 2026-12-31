@@ -20,6 +20,23 @@ function longDate(iso: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** El salón atiende sin cita en todo su horario: se dice en el día y en la hora. */
+function WalkIn({ b }: { b: BookingState }) {
+  const hours = b.walkInHours(b.day);
+  const free = b.dayHasSlots(b.day);
+  if (!hours) return null;
+  return (
+    <div className="bk-walkin" role="status">
+      <p className="bk-walkin-day">{longDate(b.day.iso)}</p>
+      <p className="bk-walkin-hours">Ouvert · {hours}</p>
+      <p>
+        <strong>Sans rendez-vous accepté</strong> pendant toutes nos heures d’ouverture.
+        {!free && ` Pas de rendez-vous en ligne${b.chosen.id === null ? '' : ` avec ${b.chosen.name}`} ce jour-là : passez directement au salon.`}
+      </p>
+    </div>
+  );
+}
+
 const FOCUSABLE = 'button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -140,20 +157,33 @@ export function BookingModal({ b }: { b: BookingState }) {
             {step === 2 && (
               <>
                 {b.availStatus === 'loading' && <p className="bk-note" aria-live="polite">Chargement des disponibilités…</p>}
+                {b.availStatus === 'error' && (
+                  <p className="bk-note">Horaires en direct indisponibles pour le moment&nbsp;: choisissez un jour, le salon vous confirmera l’heure.</p>
+                )}
                 <ul className="bk-days">
-                  {b.dates.map((d) => {
-                    const full = !b.dayHasSlots(d);
+                  {b.dates.filter((d) => d.i !== 0 || b.walkInHours(d) !== null).map((d) => {
+                    const free = b.dayHasSlots(d);
+                    const loading = b.availStatus === 'loading';
+                    const walkIn = b.walkInHours(d) !== null;
                     return (
                       <li key={d.iso}>
-                        <button type="button" className="bk-day" aria-pressed={b.dateIdx === d.i} disabled={full} onClick={() => b.setDateIdx(d.i)}>
+                        <button
+                          type="button"
+                          className={`bk-day${!free && walkIn && !loading ? ' is-walkin' : ''}`}
+                          aria-pressed={!loading && b.dateIdx === d.i}
+                          aria-label={longDate(d.iso) + (free || loading ? '' : walkIn ? ', sans rendez-vous seulement' : ', fermé')}
+                          disabled={loading || (!free && !walkIn)}
+                          onClick={() => b.setDateIdx(d.i)}
+                        >
                           <span className="bk-day-dow">{d.dow}</span>
                           <span className="bk-day-num">{d.day}</span>
-                          <span className="bk-day-mon">{full ? (b.dayClosed(d) ? 'Fermé' : 'Complet') : d.mon}</span>
+                          <span className="bk-day-mon">{free || loading ? d.mon : walkIn ? 'Sans RDV' : 'Fermé'}</span>
                         </button>
                       </li>
                     );
                   })}
                 </ul>
+                {b.availStatus !== 'loading' && <WalkIn b={b} />}
               </>
             )}
 
@@ -164,7 +194,6 @@ export function BookingModal({ b }: { b: BookingState }) {
                 {b.availStatus === 'error' && (
                   <p className="bk-note">Horaires en direct indisponibles pour le moment&nbsp;: choisissez une heure, le salon vous la confirmera.</p>
                 )}
-                {b.availStatus === 'ok' && b.daySlots.length === 0 && <p className="bk-note">Plus de place ce jour-là. Choisissez une autre date.</p>}
                 <ul className="bk-times">
                   {b.daySlots.map((x) => (
                     <li key={x.start_utc || x.time}>
@@ -179,6 +208,7 @@ export function BookingModal({ b }: { b: BookingState }) {
                     </li>
                   ))}
                 </ul>
+                {b.availStatus !== 'loading' && <WalkIn b={b} />}
               </>
             )}
 

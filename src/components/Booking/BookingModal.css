@@ -215,6 +215,14 @@
 .bk-day:disabled { background: transparent; border-style: dashed; cursor: not-allowed; }
 .bk-day:disabled .bk-day-num { color: var(--bone-mute); }
 
+.bk-day.is-walkin { border-style: dashed; }
+.bk-day.is-walkin .bk-day-mon { letter-spacing: 0.04em; white-space: nowrap; }
+
+.bk-walkin { margin: 16px 0 0; padding: 14px 16px; border-left: 3px solid var(--red); background: var(--ink-2); color: var(--bone); font-size: 0.9rem; line-height: 1.55; }
+.bk-walkin p { margin: 0; }
+.bk-walkin .bk-walkin-day { font: 600 10.5px/1.4 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone-mute); }
+.bk-walkin .bk-walkin-hours { margin: 4px 0 6px; font-family: var(--display); font-size: 1.3rem; line-height: 1.2; }
+
 .bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .bk-time { min-height: 50px; font: 600 15px/1 var(--body); font-variant-numeric: tabular-nums; }
 

@@ -19,7 +19,7 @@ const SPECIAL_AHEAD_DAYS = 14;
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const hour = (t: string) => `${Number(t.slice(0, 2))}${NBSP}h${t.slice(3, 5) === '00' ? '' : `${NBSP}${t.slice(3, 5)}`}`;
-const text = (spans: readonly Span[]) => spans.map(([a, b]) => `${hour(a)} – ${hour(b)}`).join(', ') || 'Fermé';
+export const text = (spans: readonly Span[]) => spans.map(([a, b]) => `${hour(a)} – ${hour(b)}`).join(', ') || 'Fermé';
 /** Índice en WEEK (lunes = 0). */
 const weekday = (d: Date) => (d.getDay() + 6) % 7;
 const plus = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -29,6 +29,14 @@ export const isoDate = (d: Date) =>
 /** Tramos de una fecha: la especial si la hay; si no, los de su día de la semana. */
 export function spansOn(h: Hours, d: Date): readonly Span[] {
   return h.special[isoDate(d)] ?? h.week[WEEK[weekday(d)]] ?? [];
+}
+
+/** Lo que queda abierto de una fecha: hoy, sin los tramos que ya cerraron. */
+export function spansLeft(h: Hours, d: Date, now: Date): readonly Span[] {
+  const spans = spansOn(h, d);
+  if (isoDate(d) !== isoDate(now)) return spans;
+  const at = now.getHours() * 60 + now.getMinutes();
+  return spans.filter(([a, b]) => minutes(b) <= minutes(a) || at < minutes(b));
 }
 
 /** La semana, con los días seguidos de igual horario juntos ("Lundi — Mercredi"). */

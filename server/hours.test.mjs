@@ -1,7 +1,7 @@
 // node --test server/hours.test.mjs   (Node 22.18+: lee el .ts tal cual)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hourlyTimes, openStatus, specialRows, spansOn, weekRows } from "../src/lib/hours.ts";
+import { hourlyTimes, openStatus, specialRows, spansLeft, spansOn, weekRows } from "../src/lib/hours.ts";
 
 const de = (a, b) => [[a, b]];
 const h = {
@@ -36,6 +36,14 @@ test("abierto o cerrado, contando feriados", () => {
   assert.deepEqual(estado(2026, 11, 30, 19, 0), [false, "Fermé · ouvre demain à 11 h"]);
   assert.deepEqual(estado(2026, 11, 31, 21, 0), [false, "Fermé · ouvre samedi à 11 h"]);
   assert.deepEqual(estado(2027, 0, 1, 15, 0), [false, "Fermé · ouvre demain à 11 h"]);
+});
+
+test("sin cita: hoy solo mientras siga abierto; un feriado, no", () => {
+  const hoy = new Date(2026, 11, 30, 12);
+  assert.equal(spansLeft(h, hoy, new Date(2026, 11, 30, 18, 59)).length, 1);
+  assert.equal(spansLeft(h, hoy, new Date(2026, 11, 30, 19, 0)).length, 0);
+  assert.equal(spansLeft(h, new Date(2027, 0, 4), hoy).length, 1);
+  assert.equal(spansLeft(h, new Date(2027, 0, 1), hoy).length, 0);
 });
 
 test("descansos y cierres después de medianoche", () => {

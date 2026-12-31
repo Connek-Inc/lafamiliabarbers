@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useHours } from '../content/liveHours';
 import { useServices } from '../content/liveServices';
 import { montrealNow } from '../content/site';
-import { hourlyTimes, spansOn, type Hours } from '../lib/hours';
+import { hourlyTimes, spansLeft, text, type Hours } from '../lib/hours';
 
 /*
   Reserva con Connek — mismo flujo que Punta Cana Barbers (Jorge/puntacanabarbers):
@@ -115,13 +115,17 @@ export function useBooking() {
     (d: DayOption) => (avail.status === 'ok' ? (avail.days[d.iso] || []).length > 0 : referenceTimes(hours, d).length > 0),
     [avail, hours],
   );
-  const dayClosed = (d: DayOption) => spansOn(hours, dateOf(d)).length === 0;
-  // Si el día marcado no tiene horas, se salta al primero que sí tenga.
+  // Horas en que se puede pasar sin cita ese día ("11 h – 19 h"); null = el salón no abre (o ya cerró).
+  const walkInHours = (d: DayOption) => {
+    const spans = spansLeft(hours, dateOf(d), montrealNow());
+    return spans.length ? text(spans) : null;
+  };
+  // Al llegar las horas, si el día marcado no tiene, se salta al primero que sí. Solo entonces: un día
+  // sin citas se puede elegir a mano, para ver que se atiende sin cita.
   useEffect(() => {
-    if ((avail.status !== 'ok' && avail.status !== 'error') || dayHasSlots(dates[dateIdx])) return;
-    const first = dates.find((d) => dayHasSlots(d));
-    if (first) setDateIdx(first.i);
-  }, [avail, dateIdx, dates, dayHasSlots]);
+    if (avail.status !== 'ok' && avail.status !== 'error') return;
+    setDateIdx((i) => (dayHasSlots(dates[i]) ? i : dates.find(dayHasSlots)?.i ?? i));
+  }, [avail]);
 
   const daySlots: Slot[] =
     avail.status === 'ok'
@@ -187,7 +191,7 @@ export function useBooking() {
   return {
     open, setOpen, openBooking, step, setStep, goNext, goBack, canAdvance,
     service, setService, barbers, hasTeam, teamReady, barber, setBarber, chosen,
-    dates, dateIdx, setDateIdx, day, dayHasSlots, dayClosed, daySlots, slot, setSlot, availStatus: avail.status,
+    dates, dateIdx, setDateIdx, day, dayHasSlots, walkInHours, daySlots, slot, setSlot, availStatus: avail.status,
     name, setName, phone, setPhone, email, setEmail,
     sending, sent, sendError, notice, submit,
   };
