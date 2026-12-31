@@ -30,7 +30,7 @@ function WalkIn({ b }: { b: BookingState }) {
       <p className="bk-walkin-day">{longDate(b.day.iso)}</p>
       <p className="bk-walkin-hours">Ouvert · {hours}</p>
       <p>
-        <strong>Sans rendez-vous accepté</strong> pendant toutes nos heures d’ouverture.
+        <strong>Walk-ins acceptés</strong> pendant toutes nos heures d’ouverture.
         {!free && ` Pas de rendez-vous en ligne${b.chosen.id === null ? '' : ` avec ${b.chosen.name}`} ce jour-là : passez directement au salon.`}
       </p>
     </div>
@@ -171,13 +171,13 @@ export function BookingModal({ b }: { b: BookingState }) {
                           type="button"
                           className={`bk-day${!free && walkIn && !loading ? ' is-walkin' : ''}`}
                           aria-pressed={!loading && b.dateIdx === d.i}
-                          aria-label={longDate(d.iso) + (free || loading ? '' : walkIn ? ', sans rendez-vous seulement' : ', fermé')}
+                          aria-label={longDate(d.iso) + (free || loading ? '' : walkIn ? ', walk-ins seulement' : ', fermé')}
                           disabled={loading || (!free && !walkIn)}
                           onClick={() => b.setDateIdx(d.i)}
                         >
                           <span className="bk-day-dow">{d.dow}</span>
                           <span className="bk-day-num">{d.day}</span>
-                          <span className="bk-day-mon">{free || loading ? d.mon : walkIn ? 'Sans RDV' : 'Fermé'}</span>
+                          <span className="bk-day-mon">{free || loading ? d.mon : walkIn ? 'Walk-ins' : 'Fermé'}</span>
                         </button>
                       </li>
                     );
