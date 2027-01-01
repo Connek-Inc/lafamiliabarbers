@@ -1,6 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
+/* `clip`: las fotos que se abren por encima de su hueco no ensanchan la página en el móvil. */
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+#root { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

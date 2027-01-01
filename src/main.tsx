@@ -14,6 +14,7 @@ import './components/Gallery/Gallery.css';
 import './components/Gallery/Lightbox.css';
 import './components/Location/Location.css';
 import './components/Faq/Faq.css';
+import './components/CookieNotice/CookieNotice.css';
 import './components/FinalCta/FinalCta.css';
 import './components/Footer/Footer.css';
 import './components/Booking/BookingModal.css';

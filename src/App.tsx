@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BookBand } from './components/BookBand/BookBand';
 import { BookingModal } from './components/Booking/BookingModal';
+import { CookieNotice } from './components/CookieNotice/CookieNotice';
 import { Faq } from './components/Faq/Faq';
 import { FinalCta } from './components/FinalCta/FinalCta';
 import { Footer } from './components/Footer/Footer';
@@ -74,6 +75,7 @@ export function App() {
         <FinalCta onBook={() => book()} />
       </main>
       <Footer />
+      <CookieNotice />
       <BookingModal b={booking} />
     </>
   );

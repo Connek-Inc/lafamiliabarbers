@@ -1,0 +1,28 @@
+/* Debajo de la reserva (200) y del menú no: no tapa nada que se esté usando. */
+.cookies {
+  position: fixed;
+  z-index: 90;
+  left: var(--gutter);
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 16px;
+  width: min(420px, calc(100vw - 2 * var(--gutter)));
+  padding: 20px;
+  background: var(--ink-3);
+  border: 1px solid var(--line-strong);
+}
+
+.cookies p { margin: 0; font-size: 0.94rem; line-height: 1.5; }
+.cookies-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cookies-actions .btn { min-height: 48px; padding: 0 12px; }
+
+.footer-cookies {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

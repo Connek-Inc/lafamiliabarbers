@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import logo from '../../assets/logo-la-familia.png';
 import { address, links, mapsLink, whatsappHref } from '../../content/site';
 import { useHours, useMontrealNow } from '../../content/liveHours';
+import { COOKIES_EVENT } from '../CookieNotice/CookieNotice';
 import { specialRows, weekRows } from '../../lib/hours';
 
 export function Footer() {
@@ -65,6 +66,9 @@ export function Footer() {
 
       <div className="wrap footer-base">
         <p>© 2026 La Familia Barber. Tous droits réservés.</p>
+        <button type="button" className="footer-cookies" onClick={() => window.dispatchEvent(new Event(COOKIES_EVENT))}>
+          Témoins (cookies)
+        </button>
         <p>Conçu par Connek</p>
       </div>
     </footer>

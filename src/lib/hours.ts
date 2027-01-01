@@ -63,7 +63,7 @@ export function specialRows(h: Hours, now: Date): HoursRow[] {
   const today = isoDate(now);
   const until = isoDate(plus(now, SPECIAL_AHEAD_DAYS));
   return Object.keys(h.special).filter((d) => d >= today && d <= until).sort().map((d) => ({
-    days: cap(new Date(`${d}T12:00:00`).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })),
+    days: cap(new Date(`${d}T12:00:00`).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ')),
     time: text(h.special[d]),
     closed: !h.special[d].length,
     today: d === today,

@@ -94,7 +94,8 @@
 
 @media (max-width: 899px) {
   .manifesto-grid { grid-template-columns: minmax(0, 1fr); }
-  .manifesto-media { position: static; max-width: 560px; }
+  /* `relative`, no `static`: la cortina de la foto (absoluta) taparía la portada. */
+  .manifesto-media { position: relative; top: 0; max-width: 560px; }
   .value { grid-template-columns: 2.4em minmax(0, 1fr); }
   .value-num { grid-row: span 2; }
   .value-name { margin: 0 0 6px; }

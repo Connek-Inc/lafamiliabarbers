@@ -22,7 +22,7 @@ test("los días seguidos con el mismo horario van juntos", () => {
 test("las fechas especiales cercanas se anuncian y mandan sobre la semana", () => {
   const ahora = new Date(2027, 0, 1, 12);
   assert.deepEqual(specialRows(h, ahora).map((f) => [plano(f.days), plano(f.time), f.closed, f.today]), [
-    ["Vendredi 1 janvier", "Fermé", true, true], ["Mercredi 6 janvier", "12 h – 16 h 30", false, false],
+    ["Vendredi 1er janvier", "Fermé", true, true], ["Mercredi 6 janvier", "12 h – 16 h 30", false, false],
   ]);
   assert.ok(weekRows(h, ahora).every((f) => !f.today));
   assert.deepEqual(spansOn(h, ahora), []);
